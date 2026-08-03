@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffb3c6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>生日快乐 · For You</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --pink-100:#ffe4ec;
+  --pink-200:#ffc4d6;
+  --pink-300:#ff8fab;
+  --pink-400:#f56b91;
+  --lilac-100:#efe6ff;
+  --lilac-200:#d4c2ff;
+  --lilac-300:#b69dff;
+  --cream:#fff7ec;
+  --gold:#ffd56b;
+  --gold-deep:#f0a93c;
+  --ink:#4a3340;
+  --ink-soft:#8a7585;
+  --white:#ffffff;
+  --grad-sky:linear-gradient(175deg,#fff0f5 0%,#ffe9f0 35%,#f3e6ff 75%,#e8e0ff 100%);
+  --grad-cake-pink:linear-gradient(180deg,#ffd0de 0%,#ff9bb5 100%);
+  --grad-cake-cream:linear-gradient(180deg,#fffaf3 0%,#ffe9d1 100%);
+  --grad-cake-lilac:linear-gradient(180deg,#e8d8ff 0%,#c4a8ff 100%);
+  --shadow-soft:0 18px 50px rgba(245,107,145,.18);
+  --shadow-card:0 20px 60px rgba(182,157,255,.20);
+  --radius-l:30px;
+  --radius-m:20px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:var(--grad-sky);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--pink-300);color:#fff}
+
+/* ============ 加载页 ============ */
+#loader{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--grad-sky);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .8s ease,visibility .8s ease;
+}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-ring{
+  width:84px;height:84px;border-radius:50%;
+  border:3px solid rgba(255,143,171,.25);
+  border-top-color:var(--pink-300);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{margin-top:22px;font-size:14px;letter-spacing:4px;color:var(--ink-soft);font-weight:300}
+.loader-sub{margin-top:6px;font-size:11px;color:var(--pink-300);letter-spacing:2px;opacity:.7}
+
+/* ============ 背景氛围层 ============ */
+.atmos{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55}
+.glow.g1{width:380px;height:380px;background:#ffb3d1;top:-100px;left:-120px;animation:drift 20s ease-in-out infinite}
+.glow.g2{width:340px;height:340px;background:#c9b6ff;top:30%;right:-130px;animation:drift 26s ease-in-out infinite reverse}
+.glow.g3{width:280px;height:280px;background:#ffe1a8;bottom:-80px;left:20%;animation:drift 24s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.1)}66%{transform:translate(-30px,40px) scale(.92)}}
+
+/* 漂浮花瓣 */
+.petals{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.petal{position:absolute;opacity:0;animation:fall linear infinite}
+@keyframes fall{
+  0%{transform:translateY(-10vh) translateX(0) rotate(0);opacity:0}
+  10%{opacity:.7}
+  90%{opacity:.5}
+  100%{transform:translateY(110vh) translateX(80px) rotate(540deg);opacity:0}
+}
+
+/* ============ 容器 ============ */
+.page{position:relative;z-index:1;min-height:100vh}
+
+/* ============ 顶部 ============ */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(14px + var(--safe-t)) 22px 14px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(255,255,255,.45);
+  border-bottom:1px solid rgba(255,255,255,.6);
+}
+.brand{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--pink-400);letter-spacing:.5px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--pink-300),var(--lilac-300));box-shadow:0 0 0 4px rgba(255,143,171,.18)}
+
+/* ============ Hero 首屏 ============ */
+.hero{
+  min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px 24px 50px;position:relative;
+}
+.hero-eyebrow{
+  font-size:11px;letter-spacing:8px;color:var(--pink-400);font-weight:600;
+  text-transform:uppercase;margin-bottom:18px;
+  opacity:0;animation:fadeUp .9s .2s forwards;
+}
+.hero-title{
+  font-size:clamp(40px,12vw,68px);font-weight:800;line-height:1.08;
+  letter-spacing:-1.5px;margin-bottom:14px;
+  opacity:0;animation:fadeUp 1s .35s forwards;
+}
+.hero-title .l1{
+  background:linear-gradient(120deg,#f56b91 0%,#b06ab3 50%,#7a5fd6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  display:block;
+}
+.hero-title .l2{
+  background:linear-gradient(120deg,#f0a93c 0%,#f56b91 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  display:block;font-size:.62em;letter-spacing:6px;font-weight:600;margin-top:4px;
+}
+.hero-sub{
+  font-size:clamp(14px,4vw,16px);color:var(--ink-soft);font-weight:400;
+  max-width:320px;margin:0 auto 8px;
+  opacity:0;animation:fadeUp 1s .55s forwards;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ 蛋糕舞台 ============ */
+.cake-stage{
+  position:relative;width:300px;height:340px;margin:18px 0 26px;
+  perspective:800px;
+}
+.cake-glow{
+  position:absolute;inset:-40px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,213,107,.35) 0%,rgba(255,143,171,.15) 40%,transparent 70%);
+  filter:blur(20px);
+  animation:breathe 4s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+
+.cake-svg{width:100%;height:100%;position:relative;z-index:2;overflow:visible}
+
+/* 各层出场动画 */
+.cake-layer{opacity:0;transform:translateY(40px) scale(.92);transform-origin:center bottom}
+.cake-layer.show{animation:layerIn .9s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes layerIn{to{opacity:1;transform:translateY(0) scale(1)}}
+
+.plate.show{animation:layerIn .8s cubic-bezier(.22,1,.36,1) forwards}
+.layer-3.show{animation:layerIn .9s .15s cubic-bezier(.22,1,.36,1) forwards}
+.layer-2.show{animation:layerIn .9s .35s cubic-bezier(.22,1,.36,1) forwards}
+.layer-1.show{animation:layerIn .9s .55s cubic-bezier(.22,1,.36,1) forwards}
+.candles.show{animation:layerIn 1s .8s cubic-bezier(.22,1,.36,1) forwards}
+.toppers.show{animation:layerIn 1s 1s cubic-bezier(.22,1,.36,1) forwards}
+
+/* 火焰 */
+.flame{transform-origin:center bottom;animation:flicker 1.4s ease-in-out infinite}
+.flame:nth-child(2){animation-delay:.25s}
+.flame:nth-child(3){animation-delay:.5s}
+.flame:nth-child(4){animation-delay:.15s}
+.flame:nth-child(5){animation-delay:.4s}
+@keyframes flicker{
+  0%,100%{transform:scaleY(1) scaleX(1) rotate(-1deg);opacity:1}
+  25%{transform:scaleY(1.15) scaleX(.92) rotate(2deg);opacity:.92}
+  50%{transform:scaleY(.95) scaleX(1.05) rotate(-2deg);opacity:1}
+  75%{transform:scaleY(1.1) scaleX(.95) rotate(1deg);opacity:.95}
+}
+.cake-stage.out .flame{animation:blowOut .6s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes blowOut{to{transform:scaleY(0) translateY(-4px);opacity:0}}
+
+/* 火焰光晕 */
+.flame-halo{transform-origin:center bottom;animation:haloPulse 1.4s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{opacity:.55;r:14}50%{opacity:.85;r:18}}
+.cake-stage.out .flame-halo{animation:haloOut .6s forwards}
+@keyframes haloOut{to{opacity:0}}
+
+/* 蜡烛轻微摆动 */
+.candle-body{transform-origin:center bottom;animation:sway 3.5s ease-in-out infinite}
+.candle-body:nth-child(2){animation-delay:.5s}
+.candle-body:nth-child(3){animation-delay:1s}
+.candle-body:nth-child(4){animation-delay:.3s}
+.candle-body:nth-child(5){animation-delay:.8s}
+@keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg)}}
+
+/* 青烟 */
+.smoke{position:absolute;opacity:0;pointer-events:none}
+.cake-stage.out .smoke{animation:smokeUp 1.6s ease-out forwards}
+@keyframes smokeUp{
+  0%{opacity:.7;transform:translate(-50%,0) scale(.5)}
+  50%{opacity:.4;transform:translate(calc(-50% + 8px),-30px) scale(1.2)}
+  100%{opacity:0;transform:translate(calc(-50% - 4px),-60px) scale(1.8)}
+}
+
+/* 吹蜡烛按钮 */
+.hero-cta{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:15px 36px;border-radius:44px;font-size:15px;font-weight:600;color:#fff;
+  background:linear-gradient(135deg,var(--pink-300),var(--lilac-300));
+  box-shadow:0 12px 32px rgba(245,107,145,.4),inset 0 1px 0 rgba(255,255,255,.4);
+  opacity:0;animation:fadeUp 1s 1.2s forwards;
+  transition:transform .15s ease,box-shadow .2s ease;
+}
+.hero-cta:active{transform:scale(.95)}
+.hero-cta.pulse{animation:fadeUp 1s 1.2s forwards,pulse 2.4s ease-in-out infinite 2.2s}
+@keyframes pulse{0%,100%{box-shadow:0 12px 32px rgba(245,107,145,.4),inset 0 1px 0 rgba(255,255,255,.4)}50%{box-shadow:0 12px 44px rgba(245,107,145,.65),inset 0 1px 0 rgba(255,255,255,.4)}}
+
+.scroll-hint{
+  position:absolute;bottom:calc(20px + var(--safe-b));left:50%;transform:translateX(-50%);
+  font-size:11px;color:var(--ink-soft);letter-spacing:3px;
+  opacity:0;animation:fadeUp 1s 1.5s forwards,bob 2.2s ease-in-out infinite 2s;
+}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* 彩带画布 */
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none}
+
+/* ============ 区块标题 ============ */
+.sec-head{text-align:center;margin-bottom:30px}
+.sec-eyebrow{font-size:11px;letter-spacing:6px;color:var(--pink-400);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+.sec-title{font-size:clamp(26px,7vw,34px);font-weight:800;color:var(--ink);letter-spacing:-.5px;line-height:1.2}
+.sec-title .hl{background:linear-gradient(120deg,var(--pink-300),var(--lilac-300));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-desc{font-size:14px;color:var(--ink-soft);margin-top:10px}
+
+/* ============ 祝福信 ============ */
+.section{padding:54px 22px;position:relative}
+.wrap{max-width:520px;margin:0 auto}
+
+.wish-card{
+  position:relative;
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-radius:var(--radius-l);padding:36px 28px 30px;
+  box-shadow:var(--shadow-card);
+  border:1px solid rgba(255,255,255,.8);
+  overflow:hidden;
+}
+.wish-card::before{
+  content:"";position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,213,107,.45),transparent 70%);
+}
+.wish-card::after{
+  content:"";position:absolute;bottom:-50px;left:-50px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(182,157,255,.35),transparent 70%);
+}
+.wish-quote{
+  font-size:64px;color:var(--pink-300);line-height:.5;font-family:Georgia,serif;
+  opacity:.35;margin-bottom:8px;position:relative;
+}
+.wish-text{
+  font-size:16.5px;line-height:2;color:var(--ink);font-weight:400;
+  min-height:180px;position:relative;letter-spacing:.3px;
+}
+.wish-text .cursor{display:inline-block;width:2px;height:18px;background:var(--pink-300);vertical-align:-2px;animation:blink 1s steps(2) infinite;margin-left:2px;border-radius:1px}
+@keyframes blink{50%{opacity:0}}
+.wish-sign{
+  margin-top:22px;text-align:right;font-size:14px;color:var(--ink-soft);
+  position:relative;font-style:italic;
+}
+.wish-sign strong{color:var(--pink-400);font-style:normal;font-weight:600}
+
+/* 名字输入 */
+.name-input-wrap{
+  margin-top:24px;display:flex;gap:8px;align-items:center;
+  background:rgba(255,255,255,.75);border-radius:32px;padding:6px 6px 6px 20px;
+  border:1px solid rgba(255,143,171,.25);
+  box-shadow:0 6px 18px rgba(245,107,145,.08);
+}
+.name-input{
+  flex:1;border:none;background:none;font-size:15px;color:var(--ink);outline:none;font-family:inherit;min-width:0;
+}
+.name-input::placeholder{color:var(--ink-soft);opacity:.6}
+.name-go{
+  flex-shrink:0;padding:11px 22px;border-radius:26px;font-size:14px;font-weight:600;color:#fff;
+  background:linear-gradient(135deg,var(--pink-300),var(--lilac-300));
+  transition:transform .15s ease;box-shadow:0 4px 12px rgba(245,107,145,.3);
+}
+.name-go:active{transform:scale(.92)}
+
+/* ============ 许愿星空 ============ */
+.wish-sky{
+  margin-top:30px;text-align:center;
+  background:linear-gradient(180deg,rgba(182,157,255,.08),rgba(255,143,171,.08));
+  border-radius:var(--radius-l);padding:30px 24px 26px;
+  border:1px solid rgba(255,255,255,.6);
+  position:relative;overflow:hidden;
+}
+.wish-sky::before{
+  content:"";position:absolute;top:20px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,143,171,.4),transparent);
+}
+.wish-prompt{font-size:14px;color:var(--ink-soft);margin-bottom:20px}
+.wish-prompt b{color:var(--pink-400)}
+.wish-stars{display:flex;justify-content:center;gap:18px;margin-bottom:18px}
+.wish-star{
+  width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:24px;
+  background:rgba(255,255,255,.75);border:1px solid rgba(182,157,255,.25);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 4px 12px rgba(182,157,255,.12);
+}
+.wish-star:active{transform:scale(.88)}
+.wish-star.active{
+  background:linear-gradient(135deg,var(--gold),var(--gold-deep));
+  transform:scale(1.2) rotate(15deg);
+  box-shadow:0 10px 24px rgba(240,169,60,.5),0 0 0 6px rgba(255,213,107,.2);
+  border-color:transparent;
+}
+.wish-result{
+  margin-top:8px;font-size:15px;color:var(--pink-400);font-weight:600;
+  min-height:24px;opacity:0;transition:opacity .5s ease;line-height:1.6;
+}
+.wish-result.show{opacity:1}
+.wish-counter{margin-top:14px;font-size:11px;color:var(--ink-soft);letter-spacing:2px;opacity:.7}
+
+/* ============ 底部 ============ */
+.foot{
+  text-align:center;padding:50px 22px calc(36px + var(--safe-b));
+  position:relative;
+}
+.foot-divider{
+  width:60px;height:2px;margin:0 auto 24px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--pink-300),transparent);
+}
+.foot-line{font-size:14px;color:var(--ink-soft);margin-bottom:8px;line-height:1.8}
+.foot-line b{color:var(--pink-400)}
+.foot-emoji{font-size:24px;margin-bottom:14px;letter-spacing:6px}
+.foot-copy{font-size:11px;color:var(--ink-soft);opacity:.6;margin-top:18px;letter-spacing:1px}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed;left:50%;bottom:calc(40px + var(--safe-b));transform:translateX(-50%) translateY(20px);
+  background:rgba(74,51,64,.92);color:#fff;padding:13px 24px;border-radius:30px;font-size:13px;
+  z-index:300;opacity:0;transition:all .35s ease;backdrop-filter:blur(10px);max-width:88%;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 响应式 ============ */
+@media (min-width:560px){
+  .cake-stage{width:340px;height:380px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- 加载页 -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">BIRTHDAY · WISH</div>
+  <div class="loader-sub">正在为你点亮蜡烛</div>
+</div>
+
+<!-- 背景氛围 -->
+<div class="atmos">
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
+</div>
+<div class="petals" id="petals"></div>
+
+<!-- 彩带画布 -->
+<canvas id="confetti"></canvas>
+
+<div class="page">
+
+  <!-- 顶部 -->
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span>Birthday Wish</div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-eyebrow">A Wish For You</div>
+    <h1 class="hero-title">
+      <span class="l1">生日快乐</span>
+      <span class="l2">Happy Birthday</span>
+    </h1>
+    <p class="hero-sub">愿这一天，所有的光都为你而亮，所有的甜都奔你而来。</p>
+
+    <!-- 蛋糕舞台 -->
+    <div class="cake-stage" id="cakeStage">
+      <div class="cake-glow"></div>
+
+      <svg class="cake-svg" viewBox="0 0 300 340" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- 渐变定义 -->
+          <linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffd0de"/>
+            <stop offset="100%" stop-color="#ff8aab"/>
+          </linearGradient>
+          <linearGradient id="gPinkSide" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffb3c8"/>
+            <stop offset="50%" stop-color="#ff9bb5"/>
+            <stop offset="100%" stop-color="#f589a6"/>
+          </linearGradient>
+          <linearGradient id="gCream" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fffaf3"/>
+            <stop offset="100%" stop-color="#ffe6cc"/>
+          </linearGradient>
+          <linearGradient id="gCreamSide" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff5e8"/>
+            <stop offset="100%" stop-color="#ffd9b8"/>
+          </linearGradient>
+          <linearGradient id="gLilac" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e8d8ff"/>
+            <stop offset="100%" stop-color="#b69dff"/>
+          </linearGradient>
+          <linearGradient id="gLilacSide" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dcc4ff"/>
+            <stop offset="100%" stop-color="#a88fff"/>
+          </linearGradient>
+          <linearGradient id="gPlate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e8d8e8"/>
+          </linearGradient>
+          <radialGradient id="gFlame" cx="50%" cy="60%" r="50%">
+            <stop offset="0%" stop-color="#fff5b8"/>
+            <stop offset="40%" stop-color="#ffd56b"/>
+            <stop offset="80%" stop-color="#ff9a3c"/>
+            <stop offset="100%" stop-color="#ff6b3c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gFlameCore" cx="50%" cy="65%" r="50%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="60%" stop-color="#fff0a8"/>
+            <stop offset="100%" stop-color="#ffd56b" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffd56b" stop-opacity="0.7"/>
+            <stop offset="50%" stop-color="#ff9a3c" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#ff6b3c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="gCherry" cx="35%" cy="30%" r="60%">
+            <stop offset="0%" stop-color="#ff9a9a"/>
+            <stop offset="50%" stop-color="#e84a5f"/>
+            <stop offset="100%" stop-color="#b32d44"/>
+          </radialGradient>
+          <linearGradient id="gCandle1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#ffd0de"/>
+          </linearGradient>
+          <linearGradient id="gCandle2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#c9b6ff"/>
+          </linearGradient>
+          <linearGradient id="gCandle3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#ffd56b"/>
+          </linearGradient>
+          <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+            <feOffset dx="0" dy="4"/>
+            <feComponentTransfer><feFuncA type="linear" slope="0.25"/></feComponentTransfer>
+            <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 投影 -->
+        <ellipse cx="150" cy="312" rx="120" ry="14" fill="rgba(74,51,64,0.12)" filter="blur(4px)"/>
+
+        <!-- ===== 底盘 ===== -->
+        <g class="cake-layer plate" id="layer-plate">
+          <ellipse cx="150" cy="304" rx="118" ry="16" fill="url(#gPlate)"/>
+          <ellipse cx="150" cy="300" rx="118" ry="14" fill="#ffffff"/>
+          <ellipse cx="150" cy="298" rx="110" ry="10" fill="none" stroke="#f0d4e0" stroke-width="1" opacity="0.6"/>
+          <!-- 盘边金边 -->
+          <ellipse cx="150" cy="300" rx="118" ry="14" fill="none" stroke="url(#gPink)" stroke-width="1.5" opacity="0.4"/>
+        </g>
+
+        <!-- ===== 第三层（最大，粉色） ===== -->
+        <g class="cake-layer layer-3" id="layer-3">
+          <!-- 主体 -->
+          <path d="M 60 295 L 60 240 Q 60 232 68 232 L 232 232 Q 240 232 240 240 L 240 295 Z" fill="url(#gPinkSide)"/>
+          <!-- 顶面 -->
+          <ellipse cx="150" cy="232" rx="90" ry="13" fill="url(#gPink)"/>
+          <ellipse cx="150" cy="230" rx="86" ry="10" fill="#ffd8e4" opacity="0.6"/>
+          <!-- 顶部奶油裱花（波浪边） -->
+          <path d="M 60 240 Q 70 226 80 240 Q 90 226 100 240 Q 110 226 120 240 Q 130 226 140 240 Q 150 226 160 240 Q 170 226 180 240 Q 190 226 200 240 Q 210 226 220 240 Q 230 226 240 240 L 240 240 Z" fill="url(#gCream)"/>
+          <!-- 裱花圆点高光 -->
+          <g opacity="0.9">
+            <ellipse cx="70" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="90" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="110" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="130" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="150" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="170" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="190" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="210" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+            <ellipse cx="230" cy="234" rx="5" ry="4" fill="#fffaf3"/>
+          </g>
+          <!-- 侧面装饰：珍珠点 -->
+          <g fill="#ffffff" opacity="0.85">
+            <circle cx="78" cy="265" r="2.5"/><circle cx="98" cy="270" r="2.5"/><circle cx="118" cy="265" r="2.5"/><circle cx="138" cy="270" r="2.5"/><circle cx="158" cy="265" r="2.5"/><circle cx="178" cy="270" r="2.5"/><circle cx="198" cy="265" r="2.5"/><circle cx="218" cy="270" r="2.5"/>
+          </g>
+          <!-- 缎带 -->
+          <path d="M 60 275 L 240 275 L 240 285 L 60 285 Z" fill="url(#gLilac)" opacity="0.7"/>
+          <path d="M 60 275 L 240 275" stroke="#b69dff" stroke-width="0.5" opacity="0.5"/>
+          <path d="M 60 285 L 240 285" stroke="#b69dff" stroke-width="0.5" opacity="0.5"/>
+          <!-- 缎带蝴蝶结 -->
+          <path d="M 145 280 L 138 273 L 138 287 Z M 155 280 L 162 273 L 162 287 Z" fill="url(#gLilac)"/>
+          <circle cx="150" cy="280" r="3" fill="#a88fff"/>
+          <!-- 左右高光 -->
+          <path d="M 64 245 Q 64 270 64 290" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- ===== 第二层（中等，奶油色） ===== -->
+        <g class="cake-layer layer-2" id="layer-2">
+          <!-- 主体 -->
+          <path d="M 85 232 L 85 180 Q 85 173 92 173 L 208 173 Q 215 173 215 180 L 215 232 Z" fill="url(#gCreamSide)"/>
+          <!-- 顶面 -->
+          <ellipse cx="150" cy="173" rx="65" ry="10" fill="url(#gCream)"/>
+          <ellipse cx="150" cy="171" rx="61" ry="7" fill="#fff5e0" opacity="0.7"/>
+          <!-- 顶部奶油波浪 -->
+          <path d="M 85 180 Q 93 168 101 180 Q 109 168 117 180 Q 125 168 133 180 Q 141 168 149 180 Q 157 168 165 180 Q 173 168 181 180 Q 189 168 197 180 Q 205 168 215 180 Z" fill="#fffaf3"/>
+          <!-- 装花圆点 -->
+          <g opacity="0.9">
+            <ellipse cx="93" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="109" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="125" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="141" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="157" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="173" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="189" cy="174" rx="4" ry="3" fill="#ffffff"/>
+            <ellipse cx="205" cy="174" rx="4" ry="3" fill="#ffffff"/>
+          </g>
+          <!-- 樱桃装饰 -->
+          <g filter="url(#softShadow)">
+            <circle cx="110" cy="200" r="7" fill="url(#gCherry)"/>
+            <ellipse cx="108" cy="197" rx="2" ry="1.5" fill="#ffffff" opacity="0.7"/>
+            <path d="M 110 193 Q 113 188 116 186" stroke="#6b8f3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+            <circle cx="150" cy="205" r="7" fill="url(#gCherry)"/>
+            <ellipse cx="148" cy="202" rx="2" ry="1.5" fill="#ffffff" opacity="0.7"/>
+            <path d="M 150 198 Q 153 193 156 191" stroke="#6b8f3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+            <circle cx="190" cy="200" r="7" fill="url(#gCherry)"/>
+            <ellipse cx="188" cy="197" rx="2" ry="1.5" fill="#ffffff" opacity="0.7"/>
+            <path d="M 190 193 Q 193 188 196 186" stroke="#6b8f3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 高光 -->
+          <path d="M 89 188 Q 89 210 89 228" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.6" stroke-linecap="round"/>
+        </g>
+
+        <!-- ===== 第一层（顶层，薰衣草） ===== -->
+        <g class="cake-layer layer-1" id="layer-1">
+          <!-- 主体 -->
+          <path d="M 110 173 L 110 130 Q 110 124 116 124 L 184 124 Q 190 124 190 130 L 190 173 Z" fill="url(#gLilacSide)"/>
+          <!-- 顶面 -->
+          <ellipse cx="150" cy="124" rx="40" ry="8" fill="url(#gLilac)"/>
+          <ellipse cx="150" cy="122" rx="36" ry="5" fill="#e8d8ff" opacity="0.7"/>
+          <!-- 奶油波浪 -->
+          <path d="M 110 130 Q 117 120 124 130 Q 131 120 138 130 Q 145 120 152 130 Q 159 120 166 130 Q 173 120 180 130 Q 187 120 190 130 Z" fill="#fffaf3"/>
+          <!-- 装饰小花 -->
+          <g>
+            <circle cx="125" cy="148" r="2" fill="#fff" opacity="0.9"/>
+            <circle cx="145" cy="155" r="2" fill="#fff" opacity="0.9"/>
+            <circle cx="165" cy="148" r="2" fill="#fff" opacity="0.9"/>
+            <circle cx="135" cy="162" r="1.5" fill="#ffd56b" opacity="0.9"/>
+            <circle cx="155" cy="162" r="1.5" fill="#ffd56b" opacity="0.9"/>
+            <circle cx="175" cy="155" r="1.5" fill="#ffd56b" opacity="0.9"/>
+          </g>
+          <!-- 高光 -->
+          <path d="M 114 138 Q 114 155 114 168" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- ===== 蜡烛 ===== -->
+        <g class="cake-layer candles" id="layer-candles">
+          <!-- 蜡烛1 -->
+          <g class="candle-body">
+            <rect x="118" y="80" width="6" height="44" fill="url(#gCandle1)" rx="1"/>
+            <line x1="118" y1="88" x2="124" y2="88" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="118" y1="98" x2="124" y2="98" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="118" y1="108" x2="124" y2="108" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="118" y1="118" x2="124" y2="118" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <!-- 烛芯 -->
+            <line x1="121" y1="76" x2="121" y2="80" stroke="#3a2440" stroke-width="1.2"/>
+          </g>
+          <!-- 蜡烛2 -->
+          <g class="candle-body">
+            <rect x="135" y="72" width="6" height="52" fill="url(#gCandle2)" rx="1"/>
+            <line x1="135" y1="82" x2="141" y2="82" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="135" y1="94" x2="141" y2="94" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="135" y1="106" x2="141" y2="106" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="135" y1="118" x2="141" y2="118" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="138" y1="68" x2="138" y2="72" stroke="#3a2440" stroke-width="1.2"/>
+          </g>
+          <!-- 蜡烛3（中间最高） -->
+          <g class="candle-body">
+            <rect x="147" y="60" width="6" height="64" fill="url(#gCandle3)" rx="1"/>
+            <line x1="147" y1="72" x2="153" y2="72" stroke="#f0a93c" stroke-width="1" opacity="0.5"/>
+            <line x1="147" y1="86" x2="153" y2="86" stroke="#f0a93c" stroke-width="1" opacity="0.5"/>
+            <line x1="147" y1="100" x2="153" y2="100" stroke="#f0a93c" stroke-width="1" opacity="0.5"/>
+            <line x1="147" y1="114" x2="153" y2="114" stroke="#f0a93c" stroke-width="1" opacity="0.5"/>
+            <line x1="150" y1="56" x2="150" y2="60" stroke="#3a2440" stroke-width="1.2"/>
+          </g>
+          <!-- 蜡烛4 -->
+          <g class="candle-body">
+            <rect x="159" y="72" width="6" height="52" fill="url(#gCandle1)" rx="1"/>
+            <line x1="159" y1="82" x2="165" y2="82" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="159" y1="94" x2="165" y2="94" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="159" y1="106" x2="165" y2="106" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="159" y1="118" x2="165" y2="118" stroke="#ff8aab" stroke-width="1" opacity="0.5"/>
+            <line x1="162" y1="68" x2="162" y2="72" stroke="#3a2440" stroke-width="1.2"/>
+          </g>
+          <!-- 蜡烛5 -->
+          <g class="candle-body">
+            <rect x="176" y="80" width="6" height="44" fill="url(#gCandle2)" rx="1"/>
+            <line x1="176" y1="88" x2="182" y2="88" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="176" y1="98" x2="182" y2="98" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="176" y1="108" x2="182" y2="108" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="176" y1="118" x2="182" y2="118" stroke="#9b6dff" stroke-width="1" opacity="0.5"/>
+            <line x1="179" y1="76" x2="179" y2="80" stroke="#3a2440" stroke-width="1.2"/>
+          </g>
+        </g>
+
+        <!-- ===== 火焰 + 光晕（独立组，最后渲染） ===== -->
+        <g class="cake-layer toppers" id="layer-toppers">
+          <!-- 火焰1 -->
+          <g>
+            <circle class="flame-halo" cx="121" cy="68" r="14" fill="url(#gHalo)"/>
+            <g class="flame">
+              <path d="M 121 76 Q 116 68 119 60 Q 121 54 123 60 Q 126 68 121 76 Z" fill="url(#gFlame)"/>
+              <path d="M 121 73 Q 119 68 121 63 Q 123 68 121 73 Z" fill="url(#gFlameCore)"/>
+            </g>
+          </g>
+          <!-- 火焰2 -->
+          <g>
+            <circle class="flame-halo" cx="138" cy="60" r="14" fill="url(#gHalo)"/>
+            <g class="flame">
+              <path d="M 138 68 Q 133 60 136 52 Q 138 46 140 52 Q 143 60 138 68 Z" fill="url(#gFlame)"/>
+              <path d="M 138 65 Q 136 60 138 55 Q 140 60 138 65 Z" fill="url(#gFlameCore)"/>
+            </g>
+          </g>
+          <!-- 火焰3（中间最高） -->
+          <g>
+            <circle class="flame-halo" cx="150" cy="48" r="16" fill="url(#gHalo)"/>
+            <g class="flame">
+              <path d="M 150 56 Q 144 47 147 38 Q 150 31 153 38 Q 156 47 150 56 Z" fill="url(#gFlame)"/>
+              <path d="M 150 53 Q 148 47 150 41 Q 152 47 150 53 Z" fill="url(#gFlameCore)"/>
+            </g>
+          </g>
+          <!-- 火焰4 -->
+          <g>
+            <circle class="flame-halo" cx="162" cy="60" r="14" fill="url(#gHalo)"/>
+            <g class="flame">
+              <path d="M 162 68 Q 157 60 160 52 Q 162 46 164 52 Q 167 60 162 68 Z" fill="url(#gFlame)"/>
+              <path d="M 162 65 Q 160 60 162 55 Q 164 60 162 65 Z" fill="url(#gFlameCore)"/>
+            </g>
+          </g>
+          <!-- 火焰5 -->
+          <g>
+            <circle class="flame-halo" cx="179" cy="68" r="14" fill="url(#gHalo)"/>
+            <g class="flame">
+              <path d="M 179 76 Q 174 68 177 60 Q 179 54 181 60 Q 184 68 179 76 Z" fill="url(#gFlame)"/>
+              <path d="M 179 73 Q 177 68 179 63 Q 181 68 179 73 Z" fill="url(#gFlameCore)"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 装饰小心心，飘在蛋糕上方 -->
+        <g class="cake-layer toppers" opacity="0.6">
+          <text x="150" y="36" font-size="14" text-anchor="middle">💕</text>
+        </g>
+      </svg>
+
+      <!-- 青烟（吹灭后） -->
+      <div class="smoke" style="left:40%;top:60px"></div>
+      <div class="smoke" style="left:46%;top:50px"></div>
+      <div class="smoke" style="left:50%;top:40px"></div>
+      <div class="smoke" style="left:54%;top:50px"></div>
+      <div class="smoke" style="left:60%;top:60px"></div>
+    </div>
+
+    <button class="hero-cta pulse" id="blowBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+      许愿 · 吹蜡烛
+    </button>
+
+    <div class="scroll-hint">向下轻滑 ↓</div>
+  </section>
+
+  <!-- 祝福信 -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-eyebrow">A Letter For You</div>
+        <h2 class="sec-title">写<span class="hl">给你</span>的话</h2>
+        <p class="sec-desc">每一个字，都是认真想对你说的</p>
+      </div>
+
+      <div class="wish-card">
+        <div class="wish-quote">"</div>
+        <div class="wish-text" id="wishText"><span class="cursor"></span></div>
+        <div class="wish-sign">—— 永远爱你的<strong>人</strong></div>
+      </div>
+
+      <div class="name-input-wrap">
+        <input type="text" class="name-input" id="nameInput" placeholder="输入 TA 的名字，让祝福更专属…" maxlength="12">
+        <button class="name-go" id="nameGo">生成</button>
+      </div>
+
+      <!-- 许愿星空 -->
+      <div class="wish-sky">
+        <p class="wish-prompt">轻触星星，<b>许下心愿</b> ✨</p>
+        <div class="wish-stars" id="wishStars">
+          <div class="wish-star" data-wish="愿你被这世界温柔以待，所有美好都恰逢其时">🌟</div>
+          <div class="wish-star" data-wish="愿你眼里有光，心中有梦，脚下有路">💫</div>
+          <div class="wish-star" data-wish="愿你所求皆所愿，所行化坦途，所遇皆良人">⭐</div>
+          <div class="wish-star" data-wish="愿你三冬暖，春不寒，天黑有灯，下雨有伞">✨</div>
+          <div class="wish-star" data-wish="愿你往后岁月，皆为欢喜；所念之人，平安喜乐">🌠</div>
+        </div>
+        <div class="wish-result" id="wishResult"></div>
+        <div class="wish-counter" id="wishCounter">已许下 0 个心愿</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部 -->
+  <footer class="foot">
+    <div class="foot-divider"></div>
+    <div class="foot-emoji">🎈🎂🎀</div>
+    <div class="foot-line">愿你的每一个生日，<b>都被认真对待</b></div>
+    <div class="foot-line">愿这一年，比想象中更温柔 ✨</div>
+    <div class="foot-copy">Made with 💕 · Birthday Wish</div>
+  </footer>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+  /* ---------- 加载页 ---------- */
+  window.addEventListener('load',function(){
+    setTimeout(function(){$('#loader').classList.add('hide')},800);
+    setTimeout(revealCake,1100);
+  });
+
+  /* ---------- 蛋糕逐层出场 ---------- */
+  function revealCake(){
+    ['layer-plate','layer-3','layer-2','layer-1','layer-candles','layer-toppers'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){
+        el.classList.add('show');
+      }
+    });
+  }
+
+  /* ---------- 漂浮花瓣 ---------- */
+  (function(){
+    var box=$('#petals');
+    var emojis=['🌸','🌸','🌷','✨','🩷','🌼'];
+    var n=12;
+    for(var i=0;i<n;i++){
+      var el=document.createElement('div');
+      el.className='petal';
+      el.textContent=emojis[i%emojis.length];
+      el.style.left=Math.random()*100+'%';
+      el.style.fontSize=(14+Math.random()*14)+'px';
+      el.style.animationDuration=(14+Math.random()*16)+'s';
+      el.style.animationDelay=(-Math.random()*24)+'s';
+      box.appendChild(el);
+    }
+  })();
+
+  /* ---------- 彩带 ---------- */
+  var canvas=$('#confetti'),ctx=canvas.getContext('2d');
+  var DPR=Math.min(window.devicePixelRatio||1,2);
+  var cw,ch,particles=[],running=false;
+  function resize(){cw=canvas.width=innerWidth*DPR;ch=canvas.height=innerHeight*DPR;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px'}
+  resize();window.addEventListener('resize',resize);
+  var colors=['#ff8fab','#b69dff','#ffd56b','#7ee787','#ff9a3c','#ffffff','#ffc4d6'];
+  function spawn(burst){
+    var count=burst?90:2;
+    for(var i=0;i<count;i++){
+      particles.push({
+        x:(burst?cw/2:Math.random()*cw),
+        y:(burst?ch/2:-20*DPR),
+        vx:(burst?(Math.random()-.5)*18:(Math.random()-.5)*3),
+        vy:(burst?(Math.random()-.7)*18:2+Math.random()*3),
+        g:0.13*DPR,
+        size:(4+Math.random()*7)*DPR,
+        color:colors[Math.floor(Math.random()*colors.length)],
+        rot:Math.random()*Math.PI*2,
+        vr:(Math.random()-.5)*.35,
+        life:1,
+        decay:burst?.008:.004,
+        shape:Math.random()>.5?'rect':'circ'
+      });
+    }
+  }
+  function loop(){
+    if(!running){ctx.clearRect(0,0,cw,ch);return}
+    ctx.clearRect(0,0,cw,ch);
+    for(var i=particles.length-1;i>=0;i--){
+      var p=particles[i];
+      p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=p.decay;
+      if(p.life<=0||p.y>ch+40){particles.splice(i,1);continue}
+      ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;
+      if(p.shape==='rect'){ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6)}
+      else{ctx.beginPath();ctx.arc(0,0,p.size/2,0,Math.PI*2);ctx.fill()}
+      ctx.restore();
+    }
+    requestAnimationFrame(loop);
+  }
+  function startConfetti(burst){if(!running){running=true;loop()}if(burst)spawn(true)}
+  window.__confetti=startConfetti;
+
+  /* 间歇性小彩带（更克制） */
+  setInterval(function(){if(Math.random()>.6)spawn(false)},1200);
+
+  /* ---------- 吹蜡烛 ---------- */
+  var blown=false;
+  $('#blowBtn').addEventListener('click',function(){
+    if(blown)return;blown=true;
+    $('#cakeStage').classList.add('out');
+    startConfetti(true);
+    showToast('愿望已收到 · 愿你心想事成 🌟');
+    this.classList.remove('pulse');
+    this.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>愿望已许下';
+  });
+
+  /* ---------- 打字机 ---------- */
+  var baseText='今天是你的生日。这一年你一定很辛苦吧——那些没人看到的努力，那些独自咽下的情绪，那些咬牙坚持的瞬间，都值得被温柔接住。\n\n愿你被这世界温柔以待，愿你眼里有光、心中有梦、脚下有路。愿你所求皆所愿，所行化坦途，所遇皆良人。\n\n生日快乐。往后余生，愿你被偏爱，被懂得，被深深爱着。';
+  var typeTimer=null;
+  function typeText(text){
+    var el=$('#wishText');
+    if(typeTimer)clearInterval(typeTimer);
+    el.innerHTML='<span class="cursor"></span>';
+    var i=0;
+    typeTimer=setInterval(function(){
+      if(i>=text.length){clearInterval(typeTimer);return}
+      var ch=text.charAt(i);
+      var cur=el.innerHTML.replace('<span class="cursor"></span>','');
+      el.innerHTML=cur+(ch==='\n'?'<br>':ch)+'<span class="cursor"></span>';
+      i++;
+    },48);
+  }
+  function buildText(name){
+    return baseText.replace(/今天是你的生日。/,'今天是 '+name+' 的生日。').replace(/你一定很辛苦/g,name+'一定很辛苦').replace(/愿你/g,'愿'+name);
+  }
+  var typed=false;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting&&!typed){
+        typed=true;
+        typeText(baseText);
+      }
+    });
+  },{threshold:.25});
+  io.observe($('.wish-card'));
+
+  $('#nameGo').addEventListener('click',function(){
+    var v=$('#nameInput').value.trim();
+    if(!v){showToast('请先输入名字哦～');return}
+    typeText(buildText(v));
+    showToast('已为 '+v+' 生成专属祝福 💕');
+    typed=true;
+  });
+  $('#nameInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('#nameGo').click()});
+
+  /* ---------- 许愿星 ---------- */
+  var wishCount=0;
+  $$('.wish-star').forEach(function(s){
+    s.addEventListener('click',function(){
+      $$('.wish-star').forEach(function(x){x.classList.remove('active')});
+      s.classList.add('active');
+      var w=s.getAttribute('data-wish');
+      var r=$('#wishResult');
+      r.textContent='🌟 '+w;
+      r.classList.add('show');
+      wishCount++;
+      $('#wishCounter').textContent='已许下 '+wishCount+' 个心愿';
+      startConfetti(false);
+    });
+  });
+
+  /* ---------- Toast ---------- */
+  var toastTimer=null;
+  function showToast(msg){
+    var t=$('#toast');t.textContent=msg;t.classList.add('show');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){t.classList.remove('show')},2800);
+  }
+
+  /* ---------- 触感反馈 ---------- */
+  if(navigator.vibrate){
+    $$('button, .wish-star').forEach(function(el){
+      el.addEventListener('touchstart',function(){navigator.vibrate(8)},{passive:true});
+    });
+  }
+
+  /* ---------- 首屏小彩蛋 ---------- */
+  setTimeout(function(){startConfetti(false);spawn(false)},1800);
+
+})();
+</script>
+</body>
+</html>
